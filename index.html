@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام المليجي المحاسبي - الإصدار الشامل</title>
+    <style>
+        :root { --primary: #1e3a8a; --accent: #3b82f6; --success: #10b981; --danger: #ef4444; --warning: #f59e0b; --bg: #f8fafc; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* القائمة الجانبية */
+        aside { width: 260px; background: var(--primary); color: white; display: flex; flex-direction: column; padding: 20px 0; transition: 0.3s; }
+        .nav-link { padding: 12px 25px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.2s; font-size: 14px; }
+        .nav-link:hover, .nav-link.active { background: rgba(255,255,255,0.1); border-right: 4px solid var(--accent); }
+        
+        /* المنطقة الرئيسية */
+        main { flex: 1; overflow-y: auto; padding: 25px; position: relative; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; background: white; padding: 15px 25px; border-radius: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        
+        .screen { display: none; animation: fadeIn 0.3s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ستايل الكروت والنماذج */
+        .card { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 13px; color: #64748b; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; box-sizing: border-box; }
+        
+        /* جدول الفاتورة */
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th { background: #f1f5f9; padding: 12px; text-align: right; font-size: 13px; color: #475569; }
+        td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+
+        /* الأزرار */
+        .btn { border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-weight: bold; transition: 0.2s; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+
+        /* خلاصة الحسابات */
+        .summary-box { background: #1e293b; color: white; padding: 20px; border-radius: 15px; margin-top: 20px; }
+        .summary-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+        .badge-alert { background: #fee2e2; color: #ef4444; }
+    </style>
+</head>
+<body>
+
+<aside>
+    <div style="padding: 0 25px 20px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+        <h3 style="margin: 0;">المليجي برو 🏛️</h3>
+        <small style="opacity: 0.6;">إشراف: بسملة المليجي</small>
+    </div>
+    <div class="nav-link active" onclick="showScreen('pos')">🛒 نقطة البيع (POS)</div>
+    <div class="nav-link" onclick="showScreen('inventory')">📦 المخزن والمنتجات</div>
+    <div class="nav-link" onclick="showScreen('customers')">👥 إدارة العملاء</div>
+    <div class="nav-link" onclick="showScreen('suppliers')">🧾 إدارة الموردين</div>
+    <div class="nav-link" onclick="showScreen('invoices')">💰 أرشيف الفواتير</div>
+    <div class="nav-link" onclick="showScreen('reports')">📊 التقارير والتحليل</div>
+    <div class="nav-link" onclick="showScreen('employees')">👨‍💼 الموظفين</div>
+    <div class="nav-link" onclick="showScreen('settings')">⚙️ الإعدادات العامة</div>
+</aside>
+
+<main>
+    <header>
+        <div id="alerts-area">
+            <span class="badge badge-alert">🔔 تنبيه: 3 أصناف أوشكت على النفاد</span>
+        </div>
+        <div>
+            <b>المستخدم:</b> بسملة (مدير) | <span id="clock">12:00 PM</span>
+        </div>
+    </header>
+
+    <div id="screen-pos" class="screen active">
+        <div class="card">
+            <div class="grid-3">
+                <div class="input-group">
+                    <label>بحث بالاسم/الباركود</label>
+                    <input type="text" placeholder="أدخل اسم المنتج أو امسح الباركود...">
+                </div>
+                <div class="input-group">
+                    <label>الكمية</label>
+                    <input type="number" value="1">
+                </div>
+                <div class="input-group" style="align-self: end;">
+                    <button class="btn btn-primary" style="width: 100%;">➕ إضافة للصنف</button>
+                </div>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>الباركود</th>
+                        <th>الصنف</th>
+                        <th>السعر</th>
+                        <th>الكمية</th>
+                        <th>الخصم</th>
+                        <th>الإجمالي</th>
+                        <th>تحكم</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1001</td>
+                        <td>منتج تجريبي</td>
+                        <td>100</td>
+                        <td>2</td>
+                        <td>0%</td>
+                        <td>200</td>
+                        <td><button class="btn-danger" style="padding:5px;">حذف</button></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="grid-3">
+                <div class="summary-box">
+                    <div class="summary-row"><span>الإجمالي:</span><b>200 ج.م</b></div>
+                    <div class="summary-row"><span>الضريبة (14%):</span><b>28 ج.م</b></div>
+                    <div class="summary-row" style="border:none; font-size:20px; color:var(--success)"><span>الصافي:</span><b>228 ج.م</b></div>
+                </div>
+                <div class="card" style="margin:0; background:#f1f5f9;">
+                    <label>المدفوع</label>
+                    <input type="number" placeholder="0.00" style="font-size:20px; font-weight:bold;">
+                    <label style="margin-top:10px;">الباقي</label>
+                    <b style="color:var(--danger)">0.00 ج.م</b>
+                </div>
+                <div class="btn-grid" style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                    <button class="btn btn-success">💵 دفع كاش</button>
+                    <button class="btn btn-primary">💳 دفع فيزا</button>
+                    <button class="btn btn-warning">⏳ تعليق</button>
+                    <button class="btn btn-primary">🖨️ طباعة</button>
+                    <button class="btn btn-danger" style="grid-column: span 2;">🗑️ مسح الكل</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-inventory" class="screen">
+        <div class="card">
+            <h3>📦 إدارة المخزون</h3>
+            <div class="grid-3">
+                <input type="text" placeholder="اسم المنتج">
+                <input type="text" placeholder="الباركود/الكود">
+                <input type="text" placeholder="التصنيف (قسم)">
+                <input type="number" placeholder="سعر الشراء">
+                <input type="number" placeholder="سعر البيع">
+                <input type="number" placeholder="الكمية">
+                <input type="number" placeholder="حد الطلب (الحد الأدنى)">
+                <input type="date" placeholder="تاريخ الصلاحية">
+                <button class="btn btn-success">إضافة منتج</button>
+            </div>
+            <div style="margin-top:20px;">
+                <button class="btn btn-primary">📥 استيراد من Excel</button>
+                <button class="btn btn-warning">🔍 جرد المخزن</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-customers" class="screen">
+        <div class="card">
+            <h3>👥 إدارة العملاء</h3>
+            <div class="grid-3">
+                <input type="text" placeholder="اسم العميل">
+                <input type="tel" placeholder="رقم الهاتف">
+                <input type="text" placeholder="العنوان">
+                <button class="btn btn-primary">إضافة عميل</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>الرصيد</th>
+                        <th>تحكم</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>أحمد محمد</td>
+                        <td style="color:red">مدين: 500 ج.م</td>
+                        <td>
+                            <button class="btn btn-primary">كشف حساب</button>
+                            <button class="btn btn-success">سداد</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="screen-settings" class="screen">
+        <div class="card">
+            <h3>⚙️ إعدادات النظام</h3>
+            <div class="grid-3">
+                <div class="input-group">
+                    <label>اسم المحل</label>
+                    <input type="text" value="محلات المليجي">
+                </div>
+                <div class="input-group">
+                    <label>العنوان</label>
+                    <input type="text" value="طما، سوهاج">
+                </div>
+                <div class="input-group">
+                    <label>العملة</label>
+                    <input type="text" value="ج.م">
+                </div>
+            </div>
+            <hr>
+            <div class="btn-grid">
+                <button class="btn btn-success">💾 حفظ الإعدادات</button>
+                <button class="btn btn-primary" onclick="backup()">📂 نسخة احتياطية</button>
+                <button class="btn btn-danger">🚪 تسجيل خروج</button>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script>
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        document.getElementById('screen-' + id).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // تحديث الساعة
+    setInterval(() => {
+        document.getElementById('clock').innerText = new Date().toLocaleTimeString('ar-EG');
+    }, 1000);
+
+    function backup() {
+        alert("جاري إنشاء نسخة احتياطية شاملة لجميع البيانات (المنتجات، الفواتير، الموظفين)...");
+    }
+</script>
+</body>
+</html>
